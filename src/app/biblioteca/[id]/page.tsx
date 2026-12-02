@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { eliminarArchivo, guardarEtiqueta } from "../actions";
+import { guardarEtiqueta } from "../actions";
 import { prisma } from "@/lib/prisma";
 import { bytesLegibles, fechaMediana } from "@/lib/formato";
 import { EXTENSIONES_CON_VISOR } from "@/lib/constantes";
+import { FormEliminarArchivo } from "@/components/FormEliminarArchivo";
 import { VisorArchivo } from "@/components/VisorArchivo";
 
 export const metadata = { title: "Visor · App de notas" };
@@ -62,16 +63,13 @@ export default async function ArchivoPage({
           >
             Descargar / abrir nativo
           </a>
-          <form action={eliminarArchivo}>
-            <input type="hidden" name="id" value={archivo.id} />
-            <input type="hidden" name="desdeVisor" value="1" />
-            <button
-              type="submit"
-              className="rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium text-zinc-600 hover:border-red-400 hover:text-red-600"
-            >
-              Eliminar
-            </button>
-          </form>
+          <FormEliminarArchivo
+            id={archivo.id}
+            desdeVisor
+            claseBoton="rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium text-zinc-600 hover:border-red-400 hover:text-red-600"
+          >
+            Eliminar
+          </FormEliminarArchivo>
         </div>
       </div>
 
@@ -83,6 +81,7 @@ export default async function ArchivoPage({
       )}
 
       <VisorArchivo
+        key={archivo.id}
         id={archivo.id}
         nombre={archivo.nombreOriginal}
         extension={archivo.extension}

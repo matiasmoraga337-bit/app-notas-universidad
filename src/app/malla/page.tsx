@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { promedio } from "@/lib/notas";
+import { esAprobado, promedio } from "@/lib/notas";
 import {
   CLASES_TARJETA_ESTADO,
   ETIQUETA_ESTADO,
@@ -50,7 +50,7 @@ function TarjetaAsignatura({ asignatura }: { asignatura: AsignaturaConPruebas })
         {nota !== null && (
           <span
             className={`text-xs font-bold tabular-nums ${
-              nota >= 4 ? "text-emerald-700" : "text-red-700"
+              esAprobado(nota) ? "text-emerald-700" : "text-red-700"
             }`}
           >
             {notaATexto(nota)}

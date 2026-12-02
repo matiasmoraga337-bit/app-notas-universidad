@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -50,12 +51,8 @@ next-env.d.ts
 # cliente de Prisma generado (se regenera con `npx prisma generate`)
 /src/generated/
 
-# config de Prisma generado antes de ajustes
-prisma.config.ts
-
 # skills de agentes descargadas por tooling (referencia local, no parte de la app)
 /.agents/
 /.claude/
 /.windsurf/
-
 /src/generated/prisma

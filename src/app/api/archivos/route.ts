@@ -1,11 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { createWriteStream } from "node:fs";
-import { mkdir } from "node:fs/promises";
+import { mkdir, unlink } from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
 import type { ReadableStream as ReadableStreamWeb } from "node:stream/web";
 import { pipeline } from "node:stream/promises";
 import { prisma } from "@/lib/prisma";
+import { RAIZ_ARCHIVOS } from "@/lib/archivos";
+import { TAMANO_MAXIMO_BYTES } from "@/lib/constantes";
 import {
   esExtensionPermitida,
   esNombreSeguro,
@@ -13,9 +15,23 @@ import {
   extensionDe,
 } from "@/lib/validadores";
 
-export const RAIZ_ARCHIVOS = path.join(process.cwd(), "data", "archivos");
-
 export async function POST(request: Request) {
+  const origin = request.headers.get("origin");
+  if (
+    origin &&
+    !/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin)
+  ) {
+    return Response.json({ error: "Origen no permitido" }, { status: 403 });
+  }
+
+  const longitud = Number(request.headers.get("content-length") ?? 0);
+  if (longitud > TAMANO_MAXIMO_BYTES + 1024) {
+    return Response.json(
+      { error: "El archivo supera 200 MB" },
+      { status: 413 },
+    );
+  }
+
   const form = await request.formData();
   const archivo = form.get("archivo");
   const asignaturaId = Number(form.get("asignaturaId"));
@@ -37,6 +53,9 @@ export async function POST(request: Request) {
       { status: 415 },
     );
   }
+  if (archivo.size === 0) {
+    return Response.json({ error: "El archivo está vacío" }, { status: 400 });
+  }
   if (!esTamanoValido(archivo.size)) {
     return Response.json({ error: "El archivo supera 200 MB" }, { status: 413 });
   }
@@ -52,10 +71,16 @@ export async function POST(request: Request) {
   await mkdir(directorio, { recursive: true });
 
   const nombreDisco = `${randomUUID()}.${extension}`;
-  await pipeline(
-    Readable.fromWeb(archivo.stream() as unknown as ReadableStreamWeb),
-    createWriteStream(path.join(directorio, nombreDisco)),
-  );
+  const destino = path.join(directorio, nombreDisco);
+  try {
+    await pipeline(
+      Readable.fromWeb(archivo.stream() as unknown as ReadableStreamWeb),
+      createWriteStream(destino),
+    );
+  } catch (error) {
+    await unlink(destino).catch(() => undefined);
+    throw error;
+  }
 
   const registro = await prisma.archivo.create({
     data: {

@@ -13,6 +13,8 @@ import {
   ESTADOS,
   ETIQUETA_ESTADO,
   ETIQUETA_TIPO,
+  TIPO_CORREQUISITO,
+  TIPO_PRERREQUISITO,
   TIPOS_PRUEBA,
   type Estado,
   type TipoPrueba,
@@ -50,10 +52,10 @@ export default async function AsignaturaPage({
     : "PENDIENTE") as Estado;
   const nota = promedio(asignatura.pruebas);
   const prerrequisitos = asignatura.requiere.filter(
-    (r) => r.tipo === "PRERREQUISITO",
+    (r) => r.tipo === TIPO_PRERREQUISITO,
   );
   const correquisitos = asignatura.requiere.filter(
-    (r) => r.tipo === "CORREQUISITO",
+    (r) => r.tipo === TIPO_CORREQUISITO,
   );
   const hoy = inputFecha(new Date());
 

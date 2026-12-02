@@ -33,7 +33,9 @@ export const ETIQUETA_TIPO: Record<TipoPrueba, string> = {
   OTRA: "Otra",
 };
 
-export const TIPOS_REQUISITO = ["PRERREQUISITO", "CORREQUISITO"] as const;
+export const TIPO_PRERREQUISITO = "PRERREQUISITO";
+export const TIPO_CORREQUISITO = "CORREQUISITO";
+export const TIPOS_REQUISITO = [TIPO_PRERREQUISITO, TIPO_CORREQUISITO] as const;
 export type TipoRequisito = (typeof TIPOS_REQUISITO)[number];
 
 export const NOTA_MINIMA = 1;

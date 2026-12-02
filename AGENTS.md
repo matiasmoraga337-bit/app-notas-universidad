@@ -20,7 +20,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Stack y arquitectura
 
-- **Next.js 16** (App Router, `cacheComponents` activo, Turbopack) + TypeScript + Tailwind CSS v4.
+- **Next.js 16** (App Router + Turbopack, todas las rutas con datos son dinámicas) + TypeScript + Tailwind CSS v4.
 - **Base de datos**: SQLite local (`data/app.db`) con **Prisma ORM 7** y driver adapter `@prisma/adapter-better-sqlite3`.
 - **Archivos subidos**: carpeta local `data/archivos/<asignaturaId>/` (nunca se commitea).
 - **Visores cliente**: `pdfjs-dist` (PDF), `docx-preview` (DOCX), `pptx-preview` (PPTX), `react-markdown` (MD/TXT).
@@ -49,7 +49,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Seguridad y verificación
 
-- La subida valida extensión (lista en `src/lib/constantes.ts`), tamaño (máx. 200 MB) y nombre seguro (`src/lib/validadores.ts`).
-- Nombres en disco generados por el servidor (UUID); el nombre original solo se guarda en la BD.
-- No commitear `data/`, `.env*`, `Malla curricular/` (contiene RUT de profesores) ni el archivo de la guía personal.
+- `src/proxy.ts` bloquea hosts que no sean `localhost`/`127.0.0.1` (o los de `HOSTS_PERMITIDOS`) y aplica CSP con nonce + `nosniff`; toda respuesta pasa por ahí.
+- La subida valida extensión (lista en `src/lib/constantes.ts`), tamaño (máx. 200 MB, rechazado temprano por `content-length`), origen y nombre seguro (`src/lib/validadores.ts`).
+- Nombres en disco generados por el servidor (UUID); el nombre original solo se guarda en la BD. CSV se sirve siempre como attachment.
+- No commitear `data/`, `.env`, `Malla curricular/` (contiene RUT de profesores) ni el archivo de la guía personal.
 - Después de cambiar código: `npm run lint`, `npm run typecheck`, `npm test` y `npm run build`.

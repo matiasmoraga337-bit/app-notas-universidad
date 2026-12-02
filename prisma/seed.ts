@@ -1,5 +1,9 @@
 import "dotenv/config";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import {
+  TIPO_CORREQUISITO,
+  TIPO_PRERREQUISITO,
+} from "../src/lib/constantes";
 import { PrismaClient } from "../src/generated/prisma/client";
 
 type AsignaturaSeed = {
@@ -179,7 +183,7 @@ async function main() {
         data: {
           asignaturaId: idDe(codigo),
           requisitoId: idDe(req),
-          tipo: "PRERREQUISITO",
+          tipo: TIPO_PRERREQUISITO,
         },
       });
     }
@@ -187,7 +191,7 @@ async function main() {
 
   for (const [a, b] of CORREQUISITOS) {
     await prisma.prerequisito.create({
-      data: { asignaturaId: idDe(a), requisitoId: idDe(b), tipo: "CORREQUISITO" },
+      data: { asignaturaId: idDe(a), requisitoId: idDe(b), tipo: TIPO_CORREQUISITO },
     });
   }
 

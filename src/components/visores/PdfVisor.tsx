@@ -15,6 +15,7 @@ export function PdfVisor({ url }: { url: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const docRef = useRef<PDFDocumentProxy | null>(null);
   const tareaRef = useRef<TareaPdf | null>(null);
+  const renderTaskRef = useRef<{ cancel: () => void } | null>(null);
   const [estado, setEstado] = useState<EstadoVisor>("cargando");
   const [paginas, setPaginas] = useState(0);
   const [pagina, setPagina] = useState(1);
@@ -76,11 +77,19 @@ export function PdfVisor({ url }: { url: string }) {
         canvas.width = viewport.width;
         canvas.height = viewport.height;
         canvas.style.width = "100%";
-        await page.render({ canvas, viewport }).promise;
-      } catch {
-        setEstado("error");
+        const tarea = page.render({ canvas, viewport });
+        renderTaskRef.current = tarea;
+        await tarea.promise;
+      } catch (error) {
+        const nombre = (error as { name?: string })?.name;
+        if (nombre !== "RenderingCancelledException") setEstado("error");
       }
     })();
+
+    return () => {
+      renderTaskRef.current?.cancel();
+      renderTaskRef.current = null;
+    };
   }, [pagina, paginas, ancho, estado]);
 
   if (estado === "error") {

@@ -11,10 +11,10 @@ export function DocxVisor({ url }: { url: string }) {
 
     (async () => {
       try {
-        const [buffer, { renderAsync }] = await Promise.all([
-          fetch(url).then((r) => r.arrayBuffer()),
-          import("docx-preview"),
-        ]);
+        const respuesta = await fetch(url);
+        if (!respuesta.ok) throw new Error("respuesta no ok");
+        const buffer = await respuesta.arrayBuffer();
+        const { renderAsync } = await import("docx-preview");
         if (cancelado || !contenedorRef.current) return;
         contenedorRef.current.replaceChildren();
         await renderAsync(buffer, contenedorRef.current, undefined, {

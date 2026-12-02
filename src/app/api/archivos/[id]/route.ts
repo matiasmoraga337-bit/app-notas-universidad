@@ -1,9 +1,10 @@
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream } from "node:fs";
+import { stat } from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { prisma } from "@/lib/prisma";
+import { RAIZ_ARCHIVOS } from "@/lib/archivos";
 import { MIME_POR_EXTENSION } from "@/lib/constantes";
-import { RAIZ_ARCHIVOS } from "../route";
 
 function cabeceraDisposition(nombreOriginal: string, descarga: boolean): string {
   const ascii = nombreOriginal
@@ -31,9 +32,18 @@ export async function GET(
     String(registro.asignaturaId),
     registro.nombreDisco,
   );
-  if (!existsSync(ruta)) return new Response("Archivo faltante", { status: 410 });
 
-  const descarga = new URL(request.url).searchParams.get("desc") === "1";
+  let tamano: number;
+  try {
+    tamano = (await stat(ruta)).size;
+  } catch {
+    return new Response("Archivo faltante", { status: 410 });
+  }
+
+  // CSV siempre como descarga: evita formula injection al abrirlo en Excel
+  const descarga =
+    new URL(request.url).searchParams.get("desc") === "1" ||
+    registro.extension === "csv";
   const mime = MIME_POR_EXTENSION[registro.extension] ?? "application/octet-stream";
 
   const flujo = Readable.toWeb(
@@ -43,7 +53,7 @@ export async function GET(
   return new Response(flujo, {
     headers: {
       "Content-Type": mime,
-      "Content-Length": String(statSync(ruta).size),
+      "Content-Length": String(tamano),
       "Content-Disposition": cabeceraDisposition(
         registro.nombreOriginal,
         descarga,

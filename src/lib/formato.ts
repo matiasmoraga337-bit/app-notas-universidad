@@ -8,10 +8,6 @@ const fmtFechaCorta = new Intl.DateTimeFormat("es-CL", {
   day: "2-digit",
   month: "short",
 });
-const fmtHora = new Intl.DateTimeFormat("es-CL", {
-  hour: "2-digit",
-  minute: "2-digit",
-});
 
 export function notaATexto(nota: number | null): string {
   return nota === null ? "—" : fmtNota.format(nota);
@@ -23,10 +19,6 @@ export function fechaMediana(fecha: Date): string {
 
 export function fechaCorta(fecha: Date): string {
   return fmtFechaCorta.format(fecha);
-}
-
-export function fechaCortaConHora(fecha: Date): string {
-  return `${fmtFechaCorta.format(fecha)} · ${fmtHora.format(fecha)}`;
 }
 
 export function bytesLegibles(bytes: number): string {

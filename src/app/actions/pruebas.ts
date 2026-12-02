@@ -53,11 +53,13 @@ export async function guardarNota(formData: FormData) {
   const nota = parseNota(formData.get("nota"));
   if (!Number.isInteger(id) || id <= 0 || nota === undefined) return;
 
-  const prueba = await prisma.prueba.update({
+  const prueba = await prisma.prueba.findUnique({
     where: { id },
-    data: { nota },
+    select: { asignaturaId: true },
   });
+  if (!prueba) return;
 
+  await prisma.prueba.update({ where: { id }, data: { nota } });
   await revalidarTodo(prueba.asignaturaId);
 }
 

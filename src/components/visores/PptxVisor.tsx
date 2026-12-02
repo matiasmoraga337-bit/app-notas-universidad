@@ -11,8 +11,10 @@ export function PptxVisor({ url }: { url: string }) {
 
     (async () => {
       try {
+        const respuesta = await fetch(url);
+        if (!respuesta.ok) throw new Error("respuesta no ok");
         const [buffer, { init }] = await Promise.all([
-          fetch(url).then((r) => r.arrayBuffer()),
+          respuesta.arrayBuffer(),
           import("pptx-preview"),
         ]);
         if (cancelado || !contenedorRef.current) return;

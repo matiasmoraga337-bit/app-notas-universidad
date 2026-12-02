@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { eliminarArchivo } from "./actions";
+import { FormEliminarArchivo } from "@/components/FormEliminarArchivo";
 import { prisma } from "@/lib/prisma";
 import { CLASES_TEXTO_ESTADO, ETIQUETA_ESTADO, type Estado } from "@/lib/constantes";
 import { bytesLegibles, fechaMediana } from "@/lib/formato";
@@ -153,15 +153,12 @@ export default async function BibliotecaPage({
                       >
                         Descargar
                       </a>
-                      <form action={eliminarArchivo}>
-                        <input type="hidden" name="id" value={archivo.id} />
-                        <button
-                          type="submit"
-                          className="shrink-0 rounded-lg px-2 py-1 text-xs text-zinc-400 hover:bg-red-50 hover:text-red-600"
-                        >
-                          Eliminar
-                        </button>
-                      </form>
+                      <FormEliminarArchivo
+                        id={archivo.id}
+                        claseBoton="shrink-0 rounded-lg px-2 py-1 text-xs text-zinc-400 hover:bg-red-50 hover:text-red-600"
+                      >
+                        Eliminar
+                      </FormEliminarArchivo>
                     </li>
                   ))}
                 </ul>

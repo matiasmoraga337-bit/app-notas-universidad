@@ -91,6 +91,12 @@ export default async function CalendarioPage({
     cursor.setDate(cursor.getDate() + 1);
   }
 
+  const delMes = pruebasMes.filter(
+    (p) =>
+      p.fecha.getMonth() === mesActual.getMonth() &&
+      p.fecha.getFullYear() === mesActual.getFullYear(),
+  );
+
   const semanas: Date[][] = [];
   for (let i = 0; i < dias.length; i += 7) {
     semanas.push(dias.slice(i, i + 7));
@@ -272,15 +278,15 @@ export default async function CalendarioPage({
 
           <section className="rounded-xl border border-zinc-200 bg-white p-5">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500">
-              Pruebas de este mes ({pruebasMes.length})
+              Pruebas de este mes ({delMes.length})
             </h2>
-            {pruebasMes.length === 0 ? (
+            {delMes.length === 0 ? (
               <p className="mt-2 text-sm text-zinc-500">
                 Sin pruebas este mes.
               </p>
             ) : (
               <ul className="mt-2 flex flex-col divide-y divide-zinc-100">
-                {pruebasMes.map((prueba) => (
+                {delMes.map((prueba) => (
                   <li key={prueba.id} className="flex items-center gap-2 py-2.5">
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">

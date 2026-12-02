@@ -1,3 +1,5 @@
+import { NOTA_APROBACION } from "./constantes";
+
 export type PruebaParaPromedio = {
   nota: number | null;
   peso: number | null;
@@ -23,7 +25,7 @@ export function promedio(pruebas: PruebaParaPromedio[]): number | null {
 }
 
 export function esAprobado(nota: number): boolean {
-  return nota >= 4;
+  return nota >= NOTA_APROBACION;
 }
 
 export function avanceMalla(total: number, aprobadas: number): number {

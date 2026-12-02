@@ -81,15 +81,21 @@ data/                        # base de datos y archivos (gitignored)
 
 ## Notas técnicas
 
+- **Seguridad local**: un `proxy.ts` (middleware) bloquea cualquier request cuyo
+  host no sea `localhost`/`127.0.0.1` (evita peticiones cross-origin desde otras
+  webs hacia tu app y DNS rebinding) y aplica una CSP estricta con nonce por
+  request, que neutraliza scripts inyectados dentro de archivos PPTX de
+  terceros. Si algún día quieres abrir la app desde otro dispositivo de tu red,
+  define `HOSTS_PERMITIDOS=192.168.x.x` en `.env`.
 - **Prisma 7** con `@prisma/adapter-better-sqlite3` (sin binarios de engine);
   la config del CLI vive en `prisma7.config.ts` y el cliente se genera en
   `src/generated/` (gitignored → corre `npx prisma generate` tras clonar).
 - Los archivos se sirven únicamente por ID desde `/api/archivos/[id]`; el
   nombre en disco lo genera el servidor (UUID), por lo que no hay riesgo de
-  path traversal.
+  path traversal. Los CSV se sirven siempre como descarga para evitar
+  formula injection en Excel.
 - La vista previa de PPTX usa `pptx-preview`: cubre texto, tablas, formas e
   imágenes; presentaciones muy complejas pueden verse imperfectas — para esos
   casos está el botón de descarga.
 - El PDF usa `pdfjs-dist` con worker propio (`public/pdf.worker.min.mjs`);
-  si actualizas `pdfjs-dist`, recopia el worker:
-  `Copy-Item node_modules\pdfjs-dist\build\pdf.worker.min.mjs public\`.
+  se recopia automáticamente tras cada `npm install` (script `postinstall`).

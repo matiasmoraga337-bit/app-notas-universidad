@@ -14,7 +14,7 @@ export function SubirArchivos({ asignaturaId }: { asignaturaId: number }) {
 
   async function subir(archivos: FileList | File[]) {
     const lista = Array.from(archivos);
-    if (lista.length === 0) return;
+    if (lista.length === 0 || estado === "subiendo") return;
 
     setEstado("subiendo");
     setMensaje(
@@ -78,9 +78,11 @@ export function SubirArchivos({ asignaturaId }: { asignaturaId: number }) {
           subir(e.dataTransfer.files);
         }}
         className={`cursor-pointer rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors ${
-          arrastrando
-            ? "border-emerald-500 bg-emerald-50"
-            : "border-zinc-300 bg-white hover:border-emerald-400"
+          estado === "subiendo"
+            ? "pointer-events-none opacity-60"
+            : arrastrando
+              ? "border-emerald-500 bg-emerald-50"
+              : "border-zinc-300 bg-white hover:border-emerald-400"
         }`}
       >
         <p className="text-sm font-medium text-zinc-700">

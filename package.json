@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:migrate": "prisma migrate dev",
-    "db:seed": "prisma db seed"
+    "db:seed": "prisma db seed",
+    "postinstall": "node scripts/copiar-worker-pdf.mjs"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
