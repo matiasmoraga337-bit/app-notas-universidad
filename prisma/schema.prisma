@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Asignatura {
+  id       Int     @id @default(autoincrement())
+  codigo   String  @unique
+  nombre   String
+  semestre Int
+  tav      Boolean @default(false)
+  horasTeo Int     @default(0)
+  horasAyu Int     @default(0)
+  horasLab Int     @default(0)
+  estado   String  @default("PENDIENTE")
+  profesor String?
+
+  archivos  Archivo[]
+  pruebas   Prueba[]
+  requiere     Prerequisito[] @relation("AsignaturaQueRequiere")
+  requeridaPor Prerequisito[] @relation("RequisitoDe")
+
+  @@index([semestre])
+}
+
+model Prerequisito {
+  id           Int    @id @default(autoincrement())
+  asignaturaId Int
+  requisitoId  Int
+  tipo         String @default("PRERREQUISITO")
+
+  asignatura Asignatura @relation("AsignaturaQueRequiere", fields: [asignaturaId], references: [id], onDelete: Cascade)
+  requisito  Asignatura @relation("RequisitoDe", fields: [requisitoId], references: [id], onDelete: Cascade)
+
+  @@unique([asignaturaId, requisitoId])
+}
+
+model Archivo {
+  id             Int      @id @default(autoincrement())
+  nombreOriginal String
+  nombreDisco    String
+  extension      String
+  tamanoBytes    Int
+  etiqueta       String?
+  asignaturaId   Int
+  creadoEn       DateTime @default(now())
+
+  asignatura Asignatura @relation(fields: [asignaturaId], references: [id], onDelete: Cascade)
+
+  @@index([asignaturaId])
+}
+
+model Prueba {
+  id           Int      @id @default(autoincrement())
+  titulo       String
+  tipo         String   @default("CONTROL")
+  fecha        DateTime
+  nota         Float?
+  peso         Float?
+  asignaturaId Int
+
+  asignatura Asignatura @relation(fields: [asignaturaId], references: [id], onDelete: Cascade)
+
+  @@index([asignaturaId])
+  @@index([fecha])
+}
